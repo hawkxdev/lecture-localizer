@@ -239,6 +239,24 @@ def test_render_srt_round_trips_through_parse_srt() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    'text',
+    [
+        '日本語の字幕テストです。',
+        'نص عربي مع التشكيل: السَّلَامُ عَلَيْكُمْ',
+        'café',
+        'cafe\u0301',
+        'Reading 📚 together.',
+    ],
+)
+def test_render_srt_round_trips_unicode_exactly(text: str) -> None:
+    entries = [SubtitleEntry(start_ms=500, end_ms=1250, text=text)]
+    cues = parse_srt(render_srt(entries))
+    assert [(cue.start_ms, cue.end_ms, cue.text) for cue in cues] == [
+        (500, 1250, text)
+    ]
+
+
 def test_render_srt_rejects_nonpositive_window() -> None:
     with pytest.raises(SubtitlesError, match='after its start'):
         render_srt(
